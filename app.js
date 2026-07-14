@@ -426,7 +426,7 @@
           return `
             <label class="chapter-check-row" for="${safeId}">
               <input type="checkbox" id="${safeId}" class="chapter-checkbox"
-                     data-subject="${subject}" data-chapter="${escapeHtml(chapter)}" />
+                     data-subject="${subject}" data-cls="${cls}" data-chapter="${escapeHtml(chapter)}" />
               ${escapeHtml(chapter)}
             </label>`;
         }).join('');
@@ -454,6 +454,17 @@
       const chapter = cb.getAttribute('data-chapter');
       cb.checked = !!(chapters && chapters[subject] && chapters[subject].includes(chapter));
     });
+  }
+
+  /* Auto-select chapters based on Test Type. "Custom" is left alone so
+     the user's manual ticks are never overwritten. */
+  function applyTestTypeChapterSelection(testType) {
+    if (testType === 'Custom') return;
+    document.querySelectorAll('.chapter-checkbox').forEach(cb => {
+      const cls = cb.getAttribute('data-cls');
+      cb.checked = testType === 'Full' ? true : cls === testType;
+    });
+    updateChapterSummary();
   }
 
   function updateChapterSummary() {
@@ -487,7 +498,10 @@
       document.getElementById(id).addEventListener('input', updateLiveTotal);
     });
 
-    document.getElementById('f_testType').addEventListener('change', syncCustomChaptersVisibility);
+    document.getElementById('f_testType').addEventListener('change', (e) => {
+      applyTestTypeChapterSelection(e.target.value);
+      syncCustomChaptersVisibility();
+    });
   }
 
   function updateLiveTotal() {
@@ -546,8 +560,7 @@
     ['f_phy', 'f_chem', 'f_bot', 'f_zoo'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('f_difficulty').value = 'Moderate';
     document.getElementById('f_testType').value = 'Full';
-    setCheckedChapters(null);
-    updateChapterSummary();
+    applyTestTypeChapterSelection('Full');
     syncCustomChaptersVisibility();
     document.getElementById('sheetLiveTotal').textContent = '0';
   }
