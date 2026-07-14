@@ -559,8 +559,8 @@
       .forEach(id => document.getElementById(id).value = '');
     ['f_phy', 'f_chem', 'f_bot', 'f_zoo'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('f_difficulty').value = 'Moderate';
-    document.getElementById('f_testType').value = 'Full';
-    applyTestTypeChapterSelection('Full');
+    document.getElementById('f_testType').value = 'Custom';
+    applyTestTypeChapterSelection('Custom');
     syncCustomChaptersVisibility();
     document.getElementById('sheetLiveTotal').textContent = '0';
   }
