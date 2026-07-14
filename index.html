@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E3A52">
+<meta name="description" content="Offline NEET performance tracker — log tests, track syllabus, see analytics and predict your rank. No login, no cloud, all on this device.">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<title>NEET Performance Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ TOP APP BAR ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="assets/icons/icon-192.png" alt="" class="brand-mark" />
+      <div class="brand-text">
+        <span class="brand-title">NEET Tracker</span>
+        <span class="brand-sub" id="topbarSub">Every test, tracked.</span>
+      </div>
+    </div>
+    <button class="icon-btn" id="searchToggleBtn" title="Search tests" aria-label="Search tests">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 5L20.49 19l-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+    </button>
+  </div>
+  <div class="search-bar" id="searchBar">
+    <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 5L20.49 19l-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+    <input type="text" id="searchInput" placeholder="Search by test name, chapter, date or score…" />
+  </div>
+</header>
+
+<main class="app-main">
+
+  <!-- ============ HOME / DASHBOARD ============ -->
+  <section class="tab-panel" id="tab-home" data-tab-panel>
+    <div class="page-pad">
+
+      <div class="hero-card">
+        <div class="hero-row">
+          <div class="hero-field">
+            <label>Student name</label>
+            <input type="text" id="studentName" placeholder="Your name" />
+          </div>
+          <div class="hero-field hero-field-target">
+            <label>Target /720</label>
+            <input type="number" id="targetScore" min="1" max="720" />
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="ladderFill" style="width:0%"></div>
+          <div class="progress-target-mark" id="targetMark" style="left:94.4%">
+            <span class="progress-target-tag" id="targetTag">680</span>
+          </div>
+        </div>
+        <div class="progress-labels"><span>0</span><span>720</span></div>
+        <div class="hero-caption" id="progressCaption">Log your first test to see progress toward your target.</div>
+      </div>
+
+      <div class="stat-grid" id="statGrid">
+        <div class="stat-tile"><div class="stat-value" id="statLatest">—</div><div class="stat-label">Latest score</div></div>
+        <div class="stat-tile"><div class="stat-value" id="statAverage">—</div><div class="stat-label">Average</div></div>
+        <div class="stat-tile"><div class="stat-value" id="statHighest">—</div><div class="stat-label">Highest</div></div>
+        <div class="stat-tile"><div class="stat-value" id="statLowest">—</div><div class="stat-label">Lowest</div></div>
+        <div class="stat-tile"><div class="stat-value" id="statTotalTests">—</div><div class="stat-label">Total tests</div></div>
+        <div class="stat-tile"><div class="stat-value" id="statStreak">—</div><div class="stat-label">Improvement streak</div></div>
+        <div class="stat-tile"><div class="stat-value" id="statAvg5">—</div><div class="stat-label">Avg last 5</div></div>
+        <div class="stat-tile"><div class="stat-value" id="statAvg10">—</div><div class="stat-label">Avg last 10</div></div>
+      </div>
+
+      <div class="section-title"><h2>Recent tests</h2><button class="text-btn" data-goto-tab="tab-tests">View all</button></div>
+      <div class="card-list" id="recentTestsList">
+        <div class="empty-state">No tests logged yet. Tap the <strong>+</strong> button to add your first one.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ TESTS ============ -->
+  <section class="tab-panel" id="tab-tests" data-tab-panel hidden>
+    <div class="page-pad">
+
+      <div class="section-title"><h2>Test ledger</h2></div>
+
+      <div class="filter-row">
+        <select id="filterType" class="chip-select">
+          <option value="">All types</option>
+          <option value="11th">11th</option>
+          <option value="12th">12th</option>
+          <option value="Both">Both</option>
+          <option value="Full">Full syllabus</option>
+        </select>
+        <select id="filterDifficulty" class="chip-select">
+          <option value="">All difficulty</option>
+          <option value="Easy">Easy</option>
+          <option value="Moderate">Moderate</option>
+          <option value="Hard">Hard</option>
+        </select>
+        <input type="text" id="filterChapter" class="chip-select chip-input" placeholder="Chapter contains… e.g. Genetics" />
+      </div>
+
+      <div class="card-list" id="testsList">
+        <div class="empty-state">No tests logged yet. Tap the <strong>+</strong> button to add your first one.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ SYLLABUS ============ -->
+  <section class="tab-panel" id="tab-syllabus" data-tab-panel hidden>
+    <div class="page-pad">
+      <div class="section-title"><h2>Syllabus tracker</h2></div>
+
+      <div class="syllabus-progress-card">
+        <div class="syllabus-progress-top">
+          <span id="syllabusPercent">0%</span>
+          <span class="muted">chapters complete</span>
+        </div>
+        <div class="progress-track thin"><div class="progress-fill" id="syllabusFill" style="width:0%"></div></div>
+        <div class="syllabus-subject-bars" id="syllabusSubjectBars"></div>
+      </div>
+
+      <div class="filter-row">
+        <select id="syllabusSubjectFilter" class="chip-select">
+          <option value="">All subjects</option>
+          <option value="physics">Physics</option>
+          <option value="chemistry">Chemistry</option>
+          <option value="biology">Biology</option>
+        </select>
+        <select id="syllabusClassFilter" class="chip-select">
+          <option value="">11th & 12th</option>
+          <option value="11th">11th only</option>
+          <option value="12th">12th only</option>
+        </select>
+        <input type="text" id="syllabusSearch" class="chip-select chip-input" placeholder="Search chapter…" />
+      </div>
+
+      <div id="syllabusGroups"></div>
+    </div>
+  </section>
+
+  <!-- ============ CHARTS & ANALYTICS ============ -->
+  <section class="tab-panel" id="tab-charts" data-tab-panel hidden>
+    <div class="page-pad">
+      <div class="section-title"><h2>Analytics</h2></div>
+
+      <div class="analytics-grid" id="analyticsGrid">
+        <div class="analytics-tile"><div class="a-label">Best subject</div><div class="a-value" id="anBest">—</div></div>
+        <div class="analytics-tile"><div class="a-label">Weakest subject</div><div class="a-value" id="anWeak">—</div></div>
+        <div class="analytics-tile"><div class="a-label">Accuracy</div><div class="a-value" id="anAccuracy">—</div></div>
+        <div class="analytics-tile"><div class="a-label">Attempt %</div><div class="a-value" id="anAttempt">—</div></div>
+        <div class="analytics-tile"><div class="a-label">Negative marking %</div><div class="a-value" id="anNegative">—</div></div>
+        <div class="analytics-tile"><div class="a-label">Improvement</div><div class="a-value" id="anImprovement">—</div></div>
+        <div class="analytics-tile"><div class="a-label">Median score</div><div class="a-value" id="anMedian">—</div></div>
+        <div class="analytics-tile"><div class="a-label">Subject averages</div><div class="a-value small" id="anSubjectAvgs">—</div></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Overall score trend</h3>
+        <div class="chart-wrap"><canvas id="chartOverall"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Monthly average</h3>
+        <div class="chart-wrap"><canvas id="chartMonthly"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Subject balance</h3>
+        <div class="chart-wrap"><canvas id="chartRadar"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Physics trend</h3>
+        <div class="chart-wrap"><canvas id="chartPhysics"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Chemistry trend</h3>
+        <div class="chart-wrap"><canvas id="chartChemistry"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Botany trend</h3>
+        <div class="chart-wrap"><canvas id="chartBotany"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Zoology trend</h3>
+        <div class="chart-wrap"><canvas id="chartZoology"></canvas></div>
+      </div>
+
+      <div class="section-title"><h2>Rank predictor</h2></div>
+      <div class="rank-card">
+        <p class="muted small-note">Estimated from your latest test using an approximate score-vs-rank curve. Not official — use for rough planning only.</p>
+        <div class="rank-result" id="rankResult">
+          <div class="rank-air"><span id="rankAIRValue">—</span><span class="rank-air-label">Expected AIR</span></div>
+          <div class="rank-detail"><span class="a-label">Rank range</span><span id="rankRange">—</span></div>
+          <div class="rank-detail"><span class="a-label">Likely college tier</span><span id="rankCollege">—</span></div>
+          <div class="rank-detail"><span class="a-label">Confidence</span><span id="rankConfidence">—</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MORE / SETTINGS & BACKUP ============ -->
+  <section class="tab-panel" id="tab-more" data-tab-panel hidden>
+    <div class="page-pad">
+      <div class="section-title"><h2>Theme</h2></div>
+      <div class="theme-row">
+        <button class="theme-swatch" data-theme-option="light" onclick="Theme.set('light')"><span class="swatch swatch-light"></span>Light</button>
+        <button class="theme-swatch" data-theme-option="dark" onclick="Theme.set('dark')"><span class="swatch swatch-dark"></span>Dark</button>
+        <button class="theme-swatch" data-theme-option="amoled" onclick="Theme.set('amoled')"><span class="swatch swatch-amoled"></span>AMOLED</button>
+        <button class="theme-swatch" data-theme-option="blue" onclick="Theme.set('blue')"><span class="swatch swatch-blue"></span>Blue</button>
+      </div>
+
+      <div class="section-title"><h2>Backup &amp; restore</h2></div>
+      <div class="card">
+        <p class="muted">A full backup includes your name, target, every test, syllabus progress and preferences — everything needed to restore this app on another device.</p>
+        <div class="backup-row">
+          <button class="filled-btn" id="exportBtn">⬇ Download full backup</button>
+          <button class="outline-btn" id="importBtn">⬆ Restore from backup</button>
+          <input type="file" id="importFile" accept=".json" hidden />
+        </div>
+        <p class="muted small-note" id="lastBackupNote"></p>
+      </div>
+
+      <div class="section-title"><h2>About</h2></div>
+      <div class="card">
+        <p class="muted">NEET Performance Tracker v2 — a fully offline Progressive Web App. All data stays on this device in local storage; nothing is ever uploaded anywhere.</p>
+      </div>
+
+      <div class="section-title danger-title"><h2>Danger zone</h2></div>
+      <div class="card">
+        <button class="outline-btn danger-btn" id="clearAllBtn">Erase all data on this device</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FLOATING ACTION BUTTON ============ -->
+<button class="fab" id="fabAdd" aria-label="Add test">
+  <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
+</button>
+
+<!-- ============ BOTTOM NAVIGATION ============ -->
+<nav class="bottom-nav">
+  <button class="nav-item is-active" data-tab="tab-home">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-item" data-tab="tab-tests">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM9 17H7v-7h2zm4 0h-2V7h2zm4 0h-2v-4h2z"/></svg>
+    <span>Tests</span>
+  </button>
+  <button class="nav-item" data-tab="tab-syllabus">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M6 2c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm7 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h5v2H8z"/></svg>
+    <span>Syllabus</span>
+  </button>
+  <button class="nav-item" data-tab="tab-charts">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 3h2v18H3zm4 10h2v8H7zm4-6h2v14h-2zm4 3h2v11h-2zm4-8h2v19h-2z"/></svg>
+    <span>Charts</span>
+  </button>
+  <button class="nav-item" data-tab="tab-more">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.14 12.94a7.14 7.14 0 0 0 .06-.94 7.14 7.14 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.62-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.32.61.22l2.39-.96c.49.38 1.03.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.24.1.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+    <span>More</span>
+  </button>
+</nav>
+
+<!-- ============ ADD / EDIT TEST MODAL ============ -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" id="testSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2 id="sheetTitle">Log a new test</h2>
+      <button class="icon-btn" id="sheetClose" aria-label="Close">✕</button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="field-grid">
+        <div class="field span-2">
+          <label>Test name</label>
+          <input type="text" id="f_name" placeholder="e.g. Aakash Weekly Test 4" />
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="f_date" />
+        </div>
+        <div class="field">
+          <label>Difficulty</label>
+          <select id="f_difficulty">
+            <option>Easy</option>
+            <option selected>Moderate</option>
+            <option>Hard</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Test type</label>
+          <select id="f_testType">
+            <option value="11th">11th</option>
+            <option value="12th">12th</option>
+            <option value="Both">Both</option>
+            <option value="Full" selected>Full syllabus</option>
+          </select>
+        </div>
+
+        <div class="field"><label>Physics <small>/180</small></label><input type="number" id="f_phy" min="0" max="180" placeholder="0" /></div>
+        <div class="field"><label>Chemistry <small>/180</small></label><input type="number" id="f_chem" min="0" max="180" placeholder="0" /></div>
+        <div class="field"><label>Botany <small>/180</small></label><input type="number" id="f_bot" min="0" max="180" placeholder="0" /></div>
+        <div class="field"><label>Zoology <small>/180</small></label><input type="number" id="f_zoo" min="0" max="180" placeholder="0" /></div>
+
+        <div class="field"><label>Attempted</label><input type="number" id="f_attempted" min="0" max="200" placeholder="0" /></div>
+        <div class="field"><label>Correct</label><input type="number" id="f_correct" min="0" max="200" placeholder="0" /></div>
+        <div class="field"><label>Wrong</label><input type="number" id="f_wrong" min="0" max="200" placeholder="0" /></div>
+        <div class="field"><label>Unattempted</label><input type="number" id="f_unattempted" min="0" max="200" placeholder="0" /></div>
+        <div class="field span-2"><label>Negative marks (total deducted)</label><input type="number" id="f_negativeMarks" min="0" placeholder="0" /></div>
+
+        <div class="field span-2">
+          <label>Physics chapters covered</label>
+          <select id="f_chaptersPhysics" multiple size="4"></select>
+        </div>
+        <div class="field span-2">
+          <label>Chemistry chapters covered</label>
+          <select id="f_chaptersChemistry" multiple size="4"></select>
+        </div>
+        <div class="field span-2">
+          <label>Biology chapters covered</label>
+          <select id="f_chaptersBiology" multiple size="4"></select>
+        </div>
+
+        <div class="field span-2">
+          <label>Notes</label>
+          <textarea id="f_notes" rows="2" placeholder="Anything you want to remember about this test…"></textarea>
+        </div>
+      </div>
+
+      <div class="sheet-live-total">
+        Total: <strong id="sheetLiveTotal">0</strong> / 720
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button class="outline-btn" id="sheetCancel">Cancel</button>
+      <button class="filled-btn" id="sheetSave">Save test</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js" defer></script>
+<script src="storage.js"></script>
+<script src="theme.js"></script>
+<script src="syllabus.js"></script>
+<script src="analytics.js"></script>
+<script src="rankPredictor.js"></script>
+<script src="backup.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
