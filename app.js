@@ -458,8 +458,22 @@
 
   /* Auto-select chapters based on Test Type. "Custom" is left alone so
      the user's manual ticks are never overwritten. */
-  function applyTestTypeChapterSelection(testType) {
-    if (testType === 'Custom') return;
+   
+   // Track previous test type
+let previousTestType = "Custom";
+   
+  function applyTestTypeChapterSelection(testType, previousType) {
+    if (testType === 'Custom') {
+       if (previousType === 'Full') {
+
+        document.querySelectorAll('.chapter-checkbox').forEach(cb => {
+            cb.checked = false;
+        });
+
+        updateChapterSummary();
+    }
+       return;
+    }
     document.querySelectorAll('.chapter-checkbox').forEach(cb => {
       const cls = cb.getAttribute('data-cls');
       cb.checked = testType === 'Full' ? true : cls === testType;
@@ -499,7 +513,8 @@
     });
 
     document.getElementById('f_testType').addEventListener('change', (e) => {
-      applyTestTypeChapterSelection(e.target.value);
+      applyTestTypeChapterSelection(e.target.value, previousTestType);
+           previousTestType = e.target.value;
       syncCustomChaptersVisibility();
     });
   }
@@ -560,6 +575,7 @@
     ['f_phy', 'f_chem', 'f_bot', 'f_zoo'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('f_difficulty').value = 'Moderate';
     document.getElementById('f_testType').value = 'Custom';
+     previousTestType = "Custom"; 
     applyTestTypeChapterSelection('Custom');
     syncCustomChaptersVisibility();
     document.getElementById('sheetLiveTotal').textContent = '0';
