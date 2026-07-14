@@ -90,8 +90,8 @@
           <option value="">All types</option>
           <option value="11th">11th</option>
           <option value="12th">12th</option>
-          <option value="Both">Both</option>
-          <option value="Full">Full syllabus</option>
+          <option value="Full">Full Syllabus</option>
+          <option value="Custom">Custom</option>
         </select>
         <select id="filterDifficulty" class="chip-select">
           <option value="">All difficulty</option>
@@ -297,8 +297,8 @@
           <select id="f_testType">
             <option value="11th">11th</option>
             <option value="12th">12th</option>
-            <option value="Both">Both</option>
-            <option value="Full" selected>Full syllabus</option>
+            <option value="Full" selected>Full Syllabus</option>
+            <option value="Custom">Custom</option>
           </select>
         </div>
 
@@ -313,17 +313,16 @@
         <div class="field"><label>Unattempted</label><input type="number" id="f_unattempted" min="0" max="200" placeholder="0" /></div>
         <div class="field span-2"><label>Negative marks (total deducted)</label><input type="number" id="f_negativeMarks" min="0" placeholder="0" /></div>
 
-        <div class="field span-2">
-          <label>Physics chapters covered</label>
-          <select id="f_chaptersPhysics" multiple size="4"></select>
+        <div class="field span-2" id="customChaptersWrap" hidden>
+          <label>Select chapters (Custom test)</label>
+          <div class="chapter-picker" id="chapterPicker"></div>
         </div>
-        <div class="field span-2">
-          <label>Chemistry chapters covered</label>
-          <select id="f_chaptersChemistry" multiple size="4"></select>
-        </div>
-        <div class="field span-2">
-          <label>Biology chapters covered</label>
-          <select id="f_chaptersBiology" multiple size="4"></select>
+
+        <div class="field span-2 chapters-summary">
+          <label>Chapters covered</label>
+          <div class="chapter-summary-row"><strong>Physics:</strong> <span id="summaryPhysics">—</span></div>
+          <div class="chapter-summary-row"><strong>Chemistry:</strong> <span id="summaryChemistry">—</span></div>
+          <div class="chapter-summary-row"><strong>Biology:</strong> <span id="summaryBiology">—</span></div>
         </div>
 
         <div class="field span-2">

@@ -412,15 +412,67 @@
   /* ---------------------------------------------------------
      ADD / EDIT TEST — BOTTOM SHEET
      --------------------------------------------------------- */
+  const CHAPTER_SUBJECT_LABELS = { physics: 'Physics', chemistry: 'Chemistry', biology: 'Biology' };
+
+  /* Builds the checklist once (grouped by subject, then 11th/12th) and
+     wires each checkbox to live-update the summary at the bottom. */
   function populateChapterSelects() {
-    fillSelect('f_chaptersPhysics', Syllabus.allChapters('physics'));
-    fillSelect('f_chaptersChemistry', Syllabus.allChapters('chemistry'));
-    fillSelect('f_chaptersBiology', Syllabus.allChapters('biology'));
+    const html = Syllabus.subjects().map(subject => {
+      const classesHtml = ['11th', '12th'].map(cls => {
+        const chapters = Syllabus.DATA[subject][cls] || [];
+        if (!chapters.length) return '';
+        const rows = chapters.map(chapter => {
+          const safeId = `cc_${subject}_${cls}_${chapter}`.replace(/[^a-zA-Z0-9]/g, '');
+          return `
+            <label class="chapter-check-row" for="${safeId}">
+              <input type="checkbox" id="${safeId}" class="chapter-checkbox"
+                     data-subject="${subject}" data-chapter="${escapeHtml(chapter)}" />
+              ${escapeHtml(chapter)}
+            </label>`;
+        }).join('');
+        return `<div class="chapter-class-group"><div class="chapter-class-title">${cls}</div>${rows}</div>`;
+      }).join('');
+      return `<div class="chapter-subject-group"><div class="chapter-subject-title">${CHAPTER_SUBJECT_LABELS[subject]}</div>${classesHtml}</div>`;
+    }).join('');
+
+    const picker = document.getElementById('chapterPicker');
+    picker.innerHTML = html;
+    picker.querySelectorAll('.chapter-checkbox').forEach(cb => {
+      cb.addEventListener('change', updateChapterSummary);
+    });
   }
 
-  function fillSelect(id, options) {
-    const el = document.getElementById(id);
-    el.innerHTML = options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('');
+  function getCheckedChapters(subject) {
+    return Array.from(
+      document.querySelectorAll(`.chapter-checkbox[data-subject="${subject}"]:checked`)
+    ).map(cb => cb.getAttribute('data-chapter'));
+  }
+
+  function setCheckedChapters(chapters) {
+    document.querySelectorAll('.chapter-checkbox').forEach(cb => {
+      const subject = cb.getAttribute('data-subject');
+      const chapter = cb.getAttribute('data-chapter');
+      cb.checked = !!(chapters && chapters[subject] && chapters[subject].includes(chapter));
+    });
+  }
+
+  function updateChapterSummary() {
+    Syllabus.subjects().forEach(subject => {
+      const selected = getCheckedChapters(subject);
+      const target = document.getElementById(`summary${capitalize(subject)}`);
+      if (target) target.textContent = selected.length ? selected.join(', ') : '—';
+    });
+  }
+
+  function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  /* Show the checklist only for Custom test type; the summary block
+     underneath always stays visible regardless of type. */
+  function syncCustomChaptersVisibility() {
+    const isCustom = document.getElementById('f_testType').value === 'Custom';
+    document.getElementById('customChaptersWrap').hidden = !isCustom;
   }
 
   function bindSheet() {
@@ -434,6 +486,8 @@
     ['f_phy', 'f_chem', 'f_bot', 'f_zoo'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateLiveTotal);
     });
+
+    document.getElementById('f_testType').addEventListener('change', syncCustomChaptersVisibility);
   }
 
   function updateLiveTotal() {
@@ -467,14 +521,15 @@
         document.getElementById('f_unattempted').value = t.unattempted ?? '';
         document.getElementById('f_negativeMarks').value = t.negativeMarks ?? '';
         document.getElementById('f_notes').value = t.notes || '';
-        selectValues('f_chaptersPhysics', t.chapters.physics || []);
-        selectValues('f_chaptersChemistry', t.chapters.chemistry || []);
-        selectValues('f_chaptersBiology', t.chapters.biology || []);
+        setCheckedChapters(t.chapters);
+        updateChapterSummary();
+        syncCustomChaptersVisibility();
         updateLiveTotal();
       }
     } else {
       sheetTitle.textContent = 'Log a new test';
       document.getElementById('f_date').value = new Date().toISOString().slice(0, 10);
+      syncCustomChaptersVisibility();
     }
 
     document.getElementById('sheetBackdrop').hidden = false;
@@ -491,19 +546,10 @@
     ['f_phy', 'f_chem', 'f_bot', 'f_zoo'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('f_difficulty').value = 'Moderate';
     document.getElementById('f_testType').value = 'Full';
-    ['f_chaptersPhysics', 'f_chaptersChemistry', 'f_chaptersBiology'].forEach(id => {
-      Array.from(document.getElementById(id).options).forEach(o => o.selected = false);
-    });
+    setCheckedChapters(null);
+    updateChapterSummary();
+    syncCustomChaptersVisibility();
     document.getElementById('sheetLiveTotal').textContent = '0';
-  }
-
-  function selectValues(selectId, values) {
-    const el = document.getElementById(selectId);
-    Array.from(el.options).forEach(o => { o.selected = values.includes(o.value); });
-  }
-
-  function getSelectedValues(selectId) {
-    return Array.from(document.getElementById(selectId).selectedOptions).map(o => o.value);
   }
 
   function saveFromSheet() {
@@ -528,9 +574,9 @@
       unattempted: emptyToNull(document.getElementById('f_unattempted').value),
       negativeMarks: emptyToNull(document.getElementById('f_negativeMarks').value),
       chapters: {
-        physics: getSelectedValues('f_chaptersPhysics'),
-        chemistry: getSelectedValues('f_chaptersChemistry'),
-        biology: getSelectedValues('f_chaptersBiology')
+        physics: getCheckedChapters('physics'),
+        chemistry: getCheckedChapters('chemistry'),
+        biology: getCheckedChapters('biology')
       },
       notes: document.getElementById('f_notes').value.trim()
     };
